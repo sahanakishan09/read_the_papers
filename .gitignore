@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Rendered video outputs & heavy audio
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.wav
+*.m4a
+*.mp3
+renders/
+out/
+dist/
+
+# Headless browser / temp caches
+.cache/
+.hyperframes/
+
+# DaVinci Resolve / OS / Editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/

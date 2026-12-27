@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attention Is All You Need — Part 1 (3Blue1Brown Voiceover Sync)</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<style>
+  :root {
+    --bg: #08090e;
+    --grid: rgba(255, 255, 255, 0.045);
+    --axis: rgba(255, 255, 255, 0.14);
+    --text: #eceff4;
+    --muted: #8b95a8;
+    --gold: #f4c44e;
+    --blue: #58c4dd;   /* 3B1B signature cyan-blue (Query / Q) */
+    --indigo: #8a8ef5; /* Key / K */
+    --red: #fc6255;    /* 3B1B red (wrong/random initial guess) */
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; display: grid; place-items: center; min-height: 100vh; }
+
+  #root {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  /* Subtle Manim-style Cartesian coordinate grid */
+  #bg-grid {
+    position: absolute;
+    inset: -90px;
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 90px 90px;
+    z-index: 1;
+  }
+
+  #vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 48%, transparent 32%, rgba(4, 5, 8, 0.78) 100%);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Full-bleed paper scan (archival plate) */
+  #paper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #0b0c12;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 6;
+  }
+
+  #paper-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(8, 9, 14, 0.94) 0%,
+      rgba(8, 9, 14, 0.14) 17%,
+      rgba(8, 9, 14, 0.14) 83%,
+      rgba(8, 9, 14, 0.95) 100%
+    );
+    opacity: 0;
+    visibility: hidden;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  /* Solid opaque container for the original appendix figure */
+  #fig-attention {
+    position: absolute;
+    left: 90px;
+    top: 190px;
+    width: 900px;
+    height: 1560px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+    opacity: 0;
+    visibility: hidden;
+    z-index: 15;
+  }
+
+  /* Minimal top progress hairline & tags */
+  #progress-track {
+    position: absolute;
+    top: 48px;
+    left: 72px;
+    right: 72px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.12);
+    z-index: 20;
+  }
+
+  #progress-bar {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--gold), var(--blue));
+  }
+
+  #episode-tag {
+    position: absolute;
+    top: 72px;
+    left: 72px;
+    color: var(--muted);
+    font-size: 23px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    z-index: 20;
+  }
+
+  #part-tag {
+    position: absolute;
+    top: 72px;
+    right: 72px;
+    color: rgba(255, 255, 255, 0.48);
+    font-size: 23px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    z-index: 20;
+  }
+
+  svg { position: absolute; inset: 0; z-index: 10; }
+  text { fill: var(--text); font-weight: 500; text-anchor: middle; }
+  .s { opacity: 0; visibility: hidden; }
+
+  .h { font-size: 68px; font-weight: 600; letter-spacing: -0.025em; }
+  .m { font-size: 44px; font-weight: 500; }
+  .sm { font-size: 30px; font-weight: 400; fill: var(--muted); letter-spacing: 0; }
+  .math { font-family: "Georgia", "Times New Roman", serif; font-style: italic; }
+  .gold { fill: var(--gold); }
+  .blue { fill: var(--blue); }
+  .indigo { fill: var(--indigo); }
+  .red { fill: var(--red); }
+
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-start="0" data-duration="94"
+     data-width="1080" data-height="1920">
+
+  <div id="bg-grid"></div>
+  <div id="vignette"></div>
+  <img id="paper" src="paper.png" alt="First page of Attention Is All You Need">
+  <div id="paper-scrim"></div>
+
+  <div id="progress-track"><div id="progress-bar"></div></div>
+  <div id="episode-tag">read.the.papers</div>
+  <div id="part-tag">Part 1</div>
+
+  <svg viewBox="0 0 1080 1920" width="1080" height="1920">
+    <!-- Scene 1 (0 - 6.1s): 8-Node Geometric Graph on Unit Circle -->
+    <g class="s" id="s1">
+      <text class="m blue math" x="540" y="455">2017</text>
+      <g transform="translate(540, 790)">
+        <circle id="s1Ring" cx="0" cy="0" r="210" fill="none"
+                stroke="rgba(255,255,255,0.16)" stroke-width="2" pathLength="1" class="draw"/>
+        <line x1="-260" y1="0" x2="260" y2="0" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+        <line x1="0" y1="-260" x2="0" y2="260" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+        <g id="s1Edges" stroke="rgba(88,196,221,0.38)" stroke-width="2" fill="none"></g>
+        <g id="s1Nodes"></g>
+      </g>
+      <line x1="260" y1="1085" x2="820" y2="1085" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+      <text class="h" x="540" y="1185">8 researchers</text>
+      <text class="h gold" x="540" y="1272">changed AI</text>
+      <text class="sm math" x="540" y="1365">Vaswani et al. · arXiv:1706.03762</text>
+    </g>
+
+    <!-- Scene 2 (6.1 - 14.0s): Pure Typography Morph (ChatGPT -> T -> Transformer) -->
+    <g class="s" id="s2">
+      <text class="sm" x="540" y="695">If you've used it, you've used their idea</text>
+      <line id="s2TopLine" x1="540" y1="765" x2="540" y2="765" stroke="rgba(244,196,78,0.45)" stroke-width="2"/>
+      <text class="h" x="540" y="895" font-size="118" font-weight="600">
+        <tspan id="cgpPrefix">ChatGP</tspan><tspan id="cgpT" class="gold">T</tspan>
+      </text>
+      <line id="s2BotLine" x1="540" y1="955" x2="540" y2="955" stroke="rgba(88,196,221,0.45)" stroke-width="2"/>
+      <text id="transReveal" class="h blue" x="540" y="1065" opacity="0" font-size="84">Transformer</text>
+    </g>
+
+    <!-- Scene 3 (14.0 - 17.1s): Full-bleed Archival Paper Plate -->
+    <g class="s" id="s3">
+      <text class="m gold" x="540" y="185">Attention Is All You Need</text>
+      <line id="s3UL" x1="250" y1="210" x2="250" y2="210" stroke="#f4c44e" stroke-width="3"/>
+      <text class="sm" x="540" y="1770">Vaswani et al., 2017 · Google Brain &amp; Research</text>
+    </g>
+
+    <!-- Scene 4 (17.1 - 33.1s): Baseline Sentence + Paraphrase + Clean Bezier Attention Arc -->
+    <g class="s" id="s4">
+      <text class="sm" x="540" y="510">A line from the paper:</text>
+      <line x1="120" y1="920" x2="960" y2="920" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+      <path id="itsToLaw" fill="none" stroke="#f4c44e" stroke-width="5" stroke-linecap="round"
+            pathLength="1" class="draw" d="M295 1005 C 70 960, 80 735, 320 735"/>
+      <text class="m dimWord" x="200" y="780" font-size="52">The</text>
+      <text class="m gold" id="lawWord" x="385" y="780" font-size="52" font-weight="700">Law</text>
+      <text class="m dimWord" x="565" y="780" font-size="52">will</text>
+      <text class="m dimWord" x="765" y="780" font-size="52">never</text>
+      <text class="m dimWord" x="215" y="910" font-size="52">be</text>
+      <text class="m dimWord" x="455" y="910" font-size="52">perfect,</text>
+      <text class="m dimWord" x="720" y="910" font-size="52">but</text>
+      <text class="m gold" id="itsWord" x="295" y="1050" font-size="52" font-weight="700">its</text>
+      <text class="m blue dimWord" x="575" y="1050" font-size="52">application</text>
+      <text class="m dimWord" x="285" y="1180" font-size="52">should</text>
+      <text class="m dimWord" x="495" y="1180" font-size="52">be</text>
+      <text class="m dimWord" x="685" y="1180" font-size="52">just.</text>
+
+      <!-- Beat B (22.5s): Plain-English paraphrase -->
+      <text id="s4Para" class="sm math" x="540" y="1315" opacity="0" fill="#8b95a8">
+        In simple words: no law is perfect, but it should be applied fairly.
+      </text>
+      <!-- Beat C (27.0s): Direct link highlight -->
+      <text id="s4Sub" class="m gold" x="540" y="1410" opacity="0" font-size="38">Direct link:  "its"  →  "Law"</text>
+    </g>
+
+    <!-- Scene 5 (33.1 - 48.2s): Sequential State Chain + Sliding "Finger" Pointer -->
+    <g class="s" id="s5">
+      <text class="h" x="540" y="445">Older systems</text>
+      <text class="sm" x="540" y="525">Like reading with your finger under each word</text>
+
+      <!-- Baseline connecting axis -->
+      <line x1="120" y1="790" x2="960" y2="790" stroke="rgba(138,142,245,0.35)" stroke-width="3"/>
+
+      <!-- State circles -->
+      <g class="seqNode" transform="translate(150, 790)">
+        <circle r="48" fill="#0d0f18" stroke="rgba(255,255,255,0.3)" stroke-width="2.5"/>
+        <text y="10" font-size="30">The</text>
+        <text y="84" font-size="24" class="math" fill="#8b95a8">h₁</text>
+      </g>
+      <g class="seqNode" transform="translate(345, 790)">
+        <circle r="48" fill="#18150c" stroke="#f4c44e" stroke-width="3"/>
+        <text y="10" font-size="30" class="gold">Law</text>
+        <text y="84" font-size="24" class="math" fill="#f4c44e">h₂</text>
+      </g>
+      <g class="seqNode" transform="translate(540, 790)">
+        <circle r="48" fill="#0d0f18" stroke="rgba(255,255,255,0.28)" stroke-width="2.5"/>
+        <text y="10" font-size="30">will</text>
+        <text y="84" font-size="24" class="math" fill="#8b95a8">h₃</text>
+      </g>
+      <g class="seqNode" transform="translate(735, 790)">
+        <circle r="42" fill="#0d0f18" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-dasharray="6 6"/>
+        <text y="10" font-size="32" fill="#8b95a8">…</text>
+        <text y="84" font-size="24" class="math" fill="#8b95a8">…</text>
+      </g>
+      <g class="seqNode" transform="translate(930, 790)">
+        <circle r="48" fill="#0c151c" stroke="#58c4dd" stroke-width="3"/>
+        <text y="10" font-size="30" class="blue">its</text>
+        <text y="84" font-size="24" class="math" fill="#58c4dd">h₈</text>
+      </g>
+
+      <!-- Sliding triangle "finger" pointer under each word -->
+      <g id="fingerPtr" transform="translate(150, 912)" opacity="0">
+        <polygon points="0,-16 -14,10 14,10" fill="#58c4dd"/>
+      </g>
+
+      <!-- Signal pulse shrinking & fading across each hop -->
+      <circle id="relayDot" cx="345" cy="705" r="16" fill="#f4c44e" opacity="0"/>
+
+      <text class="m indigo math" x="540" y="1035">hₜ  =  f( hₜ₋₁ , xₜ )</text>
+      <line x1="250" y1="1095" x2="830" y2="1095" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+      <text class="m gold" x="540" y="1185" font-size="40">Earlier words fade across</text>
+      <text class="m gold" x="540" y="1245" font-size="40">every step in between.</text>
+    </g>
+
+    <!-- Scene 6 (48.2 - 60.5s): Attention Concept & Checking Other Words -->
+    <g class="s" id="s6">
+      <text class="m blue" x="540" y="380">Attention</text>
+      <text class="h" x="540" y="470">deciding what to focus on</text>
+
+      <!-- Pool readout -->
+      <text id="s6PoolNum" class="gold" x="540" y="695" font-size="136" font-weight="600">100</text>
+      <text class="sm" x="540" y="758">points to hand out from "its"</text>
+
+      <!-- Continuous horizontal simplex bar (total width = 840px at x=120..960) -->
+      <rect x="120" y="885" width="840" height="72" rx="10"
+            fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+      <rect id="segLaw"  x="120" y="885" width="0" height="72" rx="6" fill="#f4c44e"/>
+      <rect id="segApp"  x="498" y="885" width="0" height="72" fill="#58c4dd"/>
+      <rect id="segPerf" x="792" y="885" width="0" height="72" fill="#8a8ef5"/>
+      <rect id="segThe"  x="918" y="885" width="0" height="72" rx="4" fill="#8b95a8"/>
+
+      <g id="s6LblLaw" transform="translate(309, 1020)" opacity="0">
+        <line x1="0" y1="-56" x2="0" y2="-28" stroke="#f4c44e" stroke-width="2"/>
+        <text font-size="30" fill="#f4c44e" font-weight="600">Law</text>
+        <text y="38" font-size="26" fill="#eceff4">a lot</text>
+      </g>
+      <g id="s6LblApp" transform="translate(645, 1020)" opacity="0">
+        <line x1="0" y1="-56" x2="0" y2="-28" stroke="#58c4dd" stroke-width="2"/>
+        <text font-size="30" fill="#58c4dd" font-weight="600">application</text>
+      </g>
+      <g id="s6LblPerf" transform="translate(855, 1020)" opacity="0">
+        <line x1="0" y1="-56" x2="0" y2="-28" stroke="#8a8ef5" stroke-width="2"/>
+        <text font-size="24" fill="#8a8ef5" font-weight="600">perfect</text>
+      </g>
+      <g id="s6LblThe" transform="translate(932, 1135)" opacity="0">
+        <line x1="0" y1="-172" x2="0" y2="-26" stroke="#8b95a8" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text font-size="24" fill="#8b95a8">be</text>
+        <text y="32" font-size="22" fill="#8b95a8">very few</text>
+      </g>
+
+      <text id="s6Ask" class="sm math" x="540" y="1310" opacity="0">
+        "Which of you will help me understand this one?"
+      </text>
+    </g>
+
+    <!-- Scene 7 (60.5 - 72.0s): Weighted Vector Blend -> "the law's" -> Opaque Appendix Figure -->
+    <g class="s" id="s7">
+      <text class="h" x="540" y="340">Shaping the meaning</text>
+      <text class="sm" x="540" y="415">Illustrative split from the paper's appendix</text>
+
+      <!-- Coordinate horizontal bars -->
+      <g transform="translate(120, 520)">
+        <text x="0" y="36" font-size="32" text-anchor="start" fill="#f4c44e">Law</text>
+        <line x1="210" y1="26" x2="710" y2="26" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+        <rect id="barLaw" x="210" y="12" width="0" height="28" rx="4" fill="#f4c44e"/>
+        <text id="ptsLaw" x="770" y="36" font-size="30" fill="#f4c44e">0</text>
+
+        <text x="0" y="126" font-size="32" text-anchor="start" fill="#58c4dd">application</text>
+        <line x1="210" y1="116" x2="710" y2="116" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+        <rect id="barApp" x="210" y="102" width="0" height="28" rx="4" fill="#58c4dd"/>
+        <text id="ptsApp" x="770" y="126" font-size="30" fill="#58c4dd">0</text>
+
+        <text x="0" y="216" font-size="32" text-anchor="start" fill="#8a8ef5">perfect</text>
+        <line x1="210" y1="206" x2="710" y2="206" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+        <rect id="barPerf" x="210" y="192" width="0" height="28" rx="4" fill="#8a8ef5"/>
+        <text id="ptsPerf" x="770" y="216" font-size="30" fill="#8a8ef5">0</text>
+
+        <text x="0" y="306" font-size="32" text-anchor="start" fill="#8b95a8">the / be</text>
+        <line x1="210" y1="296" x2="710" y2="296" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+        <rect id="barThe" x="210" y="282" width="0" height="28" rx="4" fill="#8b95a8"/>
+        <text id="ptsThe" x="770" y="306" font-size="30" fill="#8b95a8">0</text>
+      </g>
+
+      <!-- Weighted Mixing Orb morphing "its" -> "the law's" -->
+      <g id="mixGroup">
+        <circle id="mixChunkLaw" cx="555" cy="546" r="22" fill="#f4c44e" opacity="0"/>
+        <circle id="mixChunkApp" cx="505" cy="636" r="16" fill="#58c4dd" opacity="0"/>
+        <circle id="mixChunkThe" cx="356" cy="816" r="7" fill="#8b95a8" opacity="0"/>
+        <g id="mixTarget" transform="translate(540, 1085)" opacity="0">
+          <circle id="mixRing" cx="0" cy="0" r="68" fill="none" stroke="#f4c44e" stroke-width="3"/>
+          <circle cx="0" cy="0" r="52" fill="#0d0f18" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+          <text id="mixItsText" class="gold" y="11" font-size="32" font-weight="600">its</text>
+          <text id="mixLawText" class="gold" y="11" font-size="24" font-weight="700" opacity="0">the law's</text>
+        </g>
+        <text id="mixLabel" class="sm math" x="540" y="1205" opacity="0">"its"  →  understood as "the law's"</text>
+      </g>
+    </g>
+
+    <!-- Scene 8 (72.0 - 87.1s): Parallel Attention Web + Training Weight Convergence -->
+    <g class="s" id="s8">
+      <text class="h" x="540" y="340">All words at once</text>
+      <text class="h blue" x="540" y="428">Instead of one after another</text>
+
+      <!-- Hairline training readout (random -> converged weights) -->
+      <g id="trainBadge" transform="translate(540, 535)" opacity="0">
+        <line x1="-340" y1="-34" x2="340" y2="-34" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+        <text id="trainLaw" x="-210" y="8" font-size="28" fill="#fc6255">Law: 12</text>
+        <text id="trainApp" x="0" y="8" font-size="28" fill="#fc6255">app: 18</text>
+        <text id="trainThe" x="210" y="8" font-size="28" fill="#fc6255">the: 48</text>
+        <line x1="-340" y1="34" x2="340" y2="34" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+        <text id="trainLabel" y="74" font-size="24" fill="#8b95a8" class="math">Random initial guesses…</text>
+      </g>
+
+      <g id="web" fill="none" stroke="#58c4dd" stroke-width="2" opacity="0.28"></g>
+      <g id="webHighlight" fill="none" stroke-linecap="round"></g>
+      <g id="dots"></g>
+      <text id="s8Cap" class="sm" x="540" y="1435" opacity="0">Nobody tells it. It learns from huge amounts of text.</text>
+    </g>
+
+    <!-- Scene 9 (87.1 - 94.0s): 3Blue1Brown-Style Unit-Circle Q · K · V Cliffhanger -->
+    <g class="s" id="s9">
+      <g transform="translate(540, 620)">
+        <line x1="-260" y1="0" x2="260" y2="0" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+        <line x1="0" y1="-260" x2="0" y2="260" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+        <circle id="s9Unit" cx="0" cy="0" r="190" fill="none"
+                stroke="rgba(255,255,255,0.18)" stroke-width="2" pathLength="1" class="draw"/>
+        <circle cx="0" cy="0" r="190" fill="none"
+                stroke="rgba(88,196,221,0.12)" stroke-width="1" stroke-dasharray="6 10"/>
+
+        <!-- Query vector (Blue) -->
+        <line id="vecQ" x1="0" y1="0" x2="0" y2="0" stroke="#58c4dd" stroke-width="5" stroke-linecap="round"/>
+        <circle id="tipQ" cx="0" cy="0" r="7" fill="#58c4dd" opacity="0"/>
+        <text id="lblQ" x="180" y="-128" font-size="32" fill="#58c4dd" opacity="0" class="math">Q</text>
+
+        <!-- Key vector (Indigo) -->
+        <line id="vecK" x1="0" y1="0" x2="0" y2="0" stroke="#8a8ef5" stroke-width="5" stroke-linecap="round"/>
+        <circle id="tipK" cx="0" cy="0" r="7" fill="#8a8ef5" opacity="0"/>
+        <text id="lblK" x="-112" y="-178" font-size="32" fill="#8a8ef5" opacity="0" class="math">K</text>
+
+        <!-- Alignment arc between Q and K -->
+        <path id="qkArc" d="M 54 -38 A 66 66 0 0 0 -30 -58" fill="none"
+              stroke="#f4c44e" stroke-width="3" pathLength="1" class="draw"/>
+
+        <!-- Center 100 -> ? morph node -->
+        <circle cx="0" cy="0" r="46" fill="#08090e" stroke="#f4c44e" stroke-width="2.5"/>
+        <text id="s9Num" class="gold" y="12" font-size="32" font-weight="600">100</text>
+        <text id="s9Q" class="gold" y="15" font-size="40" font-weight="600" opacity="0">?</text>
+      </g>
+
+      <text class="h" x="540" y="990">How does it decide</text>
+      <text class="h gold" x="540" y="1080">who gets more points?</text>
+
+      <!-- Manim-style color-coded equation -->
+      <g id="s9Formula" transform="translate(540, 1205)" opacity="0">
+        <line x1="-260" y1="-44" x2="260" y2="-44" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+        <text y="8" font-size="36" font-weight="500" fill="#eceff4" letter-spacing="0.03em">
+          softmax<tspan fill="#8b95a8">(</tspan>
+          <tspan fill="#58c4dd" class="math">Q</tspan><tspan fill="#8a8ef5" class="math">K</tspan><tspan fill="#8a8ef5" font-size="24" dy="-14">T</tspan><tspan dy="14" fill="#8b95a8"> / √</tspan><tspan fill="#8b95a8" class="math">d</tspan><tspan fill="#8b95a8" font-size="22" dy="6">k</tspan><tspan dy="-6" fill="#8b95a8"> )</tspan>
+          <tspan fill="#f4c44e" class="math"> V</tspan>
+        </text>
+        <line x1="-260" y1="44" x2="260" y2="44" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+      </g>
+
+      <text id="s9Cta" class="m blue" x="540" y="1355" opacity="0" letter-spacing="0.04em">That's Part 2 →</text>
+    </g>
+  </svg>
+
+  <img id="fig-attention" src="fig_attention.png" alt="Original appendix attention figure">
+</div>
+
+<script>
+  const NS = "http://www.w3.org/2000/svg";
+  const add = (parent, tag, attrs) => {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    document.getElementById(parent).appendChild(el);
+    return el;
+  };
+
+  // Scene 1: 8 researcher nodes on a unit circle + connecting edges
+  const s1Pts = Array.from({ length: 8 }, (_, i) => {
+    const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    return [210 * Math.cos(a), 210 * Math.sin(a)];
+  });
+  s1Pts.forEach(([x, y], i) => {
+    const [nx, ny] = s1Pts[(i + 1) % 8];
+    const [ox, oy] = s1Pts[(i + 3) % 8];
+    add("s1Edges", "line", { x1: x, y1: y, x2: nx, y2: ny, pathLength: 1, class: "draw s1Edge" });
+    add("s1Edges", "line", { x1: x, y1: y, x2: ox, y2: oy, pathLength: 1, class: "draw s1Edge", stroke: "rgba(244,196,78,0.22)" });
+  });
+  s1Pts.forEach(([x, y]) => {
+    const g = add("s1Nodes", "g", { class: "s1Node", transform: `translate(${x}, ${y})` });
+    g.innerHTML = `<circle r="13" fill="#08090e" stroke="#58c4dd" stroke-width="3"/><circle r="4" fill="#f4c44e"/>`;
+  });
+
+  // Scene 8: 6-word parallel web
+  const webWords = ["Law", "perfect", "its", "application", "just", "be"];
+  const pts = webWords.map((_, i) => {
+    const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+    return [540 + 295 * Math.cos(a), 1020 + 295 * Math.sin(a)];
+  });
+  pts.forEach(([x, y], i) => {
+    pts.slice(i + 1).forEach(([x2, y2]) =>
+      add("web", "path", { d: `M${x} ${y}L${x2} ${y2}`, pathLength: 1, "stroke-dasharray": 1 })
+    );
+  });
+  const [itsX, itsY] = pts[2], [lawX, lawY] = pts[0], [appX, appY] = pts[3];
+  const hlLaw = add("webHighlight", "path", {
+    d: `M${itsX} ${itsY}L${lawX} ${lawY}`, stroke: "#f4c44e", "stroke-width": 7, pathLength: 1, class: "draw"
+  });
+  const hlApp = add("webHighlight", "path", {
+    d: `M${itsX} ${itsY}L${appX} ${appY}`, stroke: "#58c4dd", "stroke-width": 6, pathLength: 1, class: "draw"
+  });
+  webWords.forEach((word, i) => {
+    const [x, y] = pts[i];
+    const isGold = word === "its" || word === "Law";
+    const isBlue = word === "application";
+    const strokeCol = isGold ? "#f4c44e" : (isBlue ? "#58c4dd" : "rgba(255,255,255,0.28)");
+    const textCol = isGold ? "#f4c44e" : (isBlue ? "#58c4dd" : "#eceff4");
+    const w = word === "application" ? 200 : 152;
+    const g = add("dots", "g", { transform: `translate(${x}, ${y})` });
+    g.innerHTML = `
+      <rect x="${-w / 2}" y="-34" width="${w}" height="68" rx="34"
+            fill="#08090e" stroke="${strokeCol}" stroke-width="${(isGold || isBlue) ? '3' : '1.8'}"/>
+      <text y="11" font-size="28" font-weight="600" fill="${textCol}">${word}</text>
+    `;
+  });
+
+  const tl = gsap.timeline({ paused: true });
+
+  // 9 scenes matched to recorded voiceover (92.13s + ~1.87s tail buffer = 94.0s)
+  const D = [6.1, 7.9, 3.1, 16.0, 15.1, 12.3, 11.5, 15.1, 6.9];
+  const T = D.map((_, i) => D.slice(0, i).reduce((a, b) => a + b, 0));
+  const total = D.reduce((a, b) => a + b, 0);
+  const at = (scene, sec) => T[scene - 1] + sec;
+
+  // Progress bar + subtle Cartesian grid drift
+  tl.fromTo("#progress-bar", { scaleX: 0 }, { scaleX: 1, duration: total, ease: "none" }, 0);
+  tl.to("#bg-grid", { y: -90, duration: total, ease: "none" }, 0);
+
+  // Clean Manim-style crossfade transitions
+  D.forEach((d, i) => {
+    const id = "#s" + (i + 1);
+    tl.fromTo(id, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power2.out" }, T[i]);
+    if (i < D.length - 1) {
+      tl.to(id, { autoAlpha: 0, y: -14, duration: 0.35, ease: "power2.in" }, T[i] + d - 0.35);
+    }
+  });
+
+  // Scene 1 (0 - 6.1s): Circle & chord draw
+  tl.to("#s1Ring", { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, at(1, 0.1));
+  tl.from(".s1Node", { scale: 0, opacity: 0, transformOrigin: "50% 50%", duration: 0.45, stagger: 0.1, ease: "back.out(1.6)" }, at(1, 0.6));
+  tl.to(".s1Edge", { strokeDashoffset: 0, duration: 1.0, stagger: 0.06, ease: "power2.out" }, at(1, 1.3));
+
+  // Scene 2 (6.1 - 14.0s): Hairlines expand + ChatGPT dims to T -> Transformer (at ~10.1s abs = 4.0s local)
+  tl.to("#s2TopLine", { attr: { x1: 240, x2: 840 }, duration: 0.8, ease: "power3.out" }, at(2, 0.2));
+  tl.to("#s2BotLine", { attr: { x1: 240, x2: 840 }, duration: 0.8, ease: "power3.out" }, at(2, 0.2));
+  tl.to("#cgpPrefix", { opacity: 0.18, duration: 0.65 }, at(2, 3.8));
+  tl.to("#cgpT", { scale: 1.14, transformOrigin: "50% 50%", duration: 0.4, yoyo: true, repeat: 1 }, at(2, 4.0));
+  tl.fromTo("#transReveal", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, at(2, 4.4));
+
+  // Scene 3 (14.0 - 17.1s): Full-bleed paper + golden underline draw
+  tl.fromTo(["#paper", "#paper-scrim"], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: "power2.out" }, at(3, 0.1));
+  tl.fromTo("#paper", { scale: 1.0 }, { scale: 1.05, duration: 2.7, ease: "none" }, at(3, 0.1));
+  tl.to("#s3UL", { attr: { x2: 830 }, duration: 0.75, ease: "power3.inOut" }, at(3, 0.4));
+  tl.to(["#paper", "#paper-scrim"], { autoAlpha: 0, duration: 0.35 }, at(3, 2.75));
+
+  // Scene 4 (17.1 - 33.1s): Sentence (0s) -> paraphrase (5.4s = 22.5s abs) -> dim + Bezier arc its -> Law (9.9s = 27.0s abs)
+  tl.to("#s4Para", { opacity: 1, duration: 0.65 }, at(4, 5.4));
+  tl.to(".dimWord", { opacity: 0.24, duration: 0.6 }, at(4, 9.8));
+  tl.to("#itsToLaw", { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut" }, at(4, 10.4));
+  tl.to("#s4Sub", { opacity: 1, duration: 0.6 }, at(4, 11.4));
+
+  // Scene 5 (33.1 - 48.2s): Sequential chain (0s) -> sliding finger pointer (4.0s = 37.1s) -> shrinking pulse (10.9s = 44.0s)
+  tl.from(".seqNode", { opacity: 0, y: 14, duration: 0.45, stagger: 0.55, ease: "power2.out" }, at(5, 0.3));
+  tl.to("#fingerPtr", { opacity: 1, duration: 0.35 }, at(5, 3.8));
+  tl.to("#fingerPtr", { attr: { transform: "translate(345, 912)" }, duration: 0.9, ease: "power2.inOut" }, at(5, 4.6));
+  tl.to("#fingerPtr", { attr: { transform: "translate(540, 912)" }, duration: 0.9, ease: "power2.inOut" }, at(5, 6.2));
+  tl.to("#fingerPtr", { attr: { transform: "translate(735, 912)" }, duration: 0.9, ease: "power2.inOut" }, at(5, 7.8));
+  tl.to("#fingerPtr", { attr: { transform: "translate(930, 912)" }, duration: 0.9, ease: "power2.inOut" }, at(5, 9.4));
+
+  tl.set("#relayDot", { opacity: 1, attr: { cx: 345, r: 16 } }, at(5, 10.6));
+  tl.to("#relayDot", { attr: { cx: 540, r: 12 }, opacity: 0.72, duration: 1.0, ease: "power2.inOut" }, at(5, 10.9));
+  tl.to("#relayDot", { attr: { cx: 735, r: 8 }, opacity: 0.45, duration: 1.0, ease: "power2.inOut" }, at(5, 12.1));
+  tl.to("#relayDot", { attr: { cx: 930, r: 5 }, opacity: 0.2, duration: 1.0, ease: "power2.inOut" }, at(5, 13.3));
+
+  // Scene 6 (48.2 - 60.5s): Attention intro -> asks other words (5.9s = 54.1s abs)
+  tl.to("#s6Ask", { opacity: 1, duration: 0.65 }, at(6, 5.9));
+  const poolObj = { v: 100 };
+  const poolEl = document.getElementById("s6PoolNum");
+  const splitSeg = (segId, lblId, width, newPool, start) => {
+    tl.to(segId, { attr: { width }, duration: 0.7, ease: "power3.out" }, start);
+    tl.to(lblId, { opacity: 1, duration: 0.45 }, start + 0.3);
+    tl.to(poolObj, {
+      v: newPool, duration: 0.65, ease: "power2.out",
+      onUpdate: () => { poolEl.textContent = Math.round(poolObj.v); }
+    }, start);
+  };
+  splitSeg("#segLaw",  "#s6LblLaw",  378, 55, at(6, 7.0));
+  splitSeg("#segApp",  "#s6LblApp",  294, 20, at(6, 8.2));
+  splitSeg("#segPerf", "#s6LblPerf", 126,  5, at(6, 9.4));
+  splitSeg("#segThe",  "#s6LblThe",   42,  0, at(6, 10.6));
+
+  // Scene 7 (60.5 - 72.0s): Vector bars -> weighted blend morphs "its" -> "the law's" -> opaque appendix figure
+  const countUp = (id, target, start, dur) => {
+    const obj = { v: 0 };
+    const el = document.getElementById(id);
+    tl.to(obj, {
+      v: target, duration: dur, ease: "power3.out",
+      onUpdate: () => { el.textContent = Math.round(obj.v); }
+    }, start);
+  };
+  tl.to("#barLaw", { attr: { width: 340 }, duration: 0.9, ease: "power3.out" }, at(7, 0.8));
+  countUp("ptsLaw", 45, at(7, 0.8), 0.9);
+  tl.to("#barApp", { attr: { width: 265 }, duration: 0.9, ease: "power3.out" }, at(7, 1.2));
+  countUp("ptsApp", 35, at(7, 1.2), 0.9);
+  tl.to("#barPerf", { attr: { width: 115 }, duration: 0.8, ease: "power3.out" }, at(7, 1.6));
+  countUp("ptsPerf", 15, at(7, 1.6), 0.8);
+  tl.to("#barThe", { attr: { width: 38 }, duration: 0.7, ease: "power3.out" }, at(7, 2.0));
+  countUp("ptsThe", 5, at(7, 2.0), 0.7);
+
+  tl.to("#mixTarget", { opacity: 1, duration: 0.45 }, at(7, 2.5));
+  tl.fromTo("#mixChunkLaw", { opacity: 0.95 }, { attr: { cx: 540, cy: 1085 }, scale: 0.4, opacity: 0, duration: 0.95, ease: "power2.inOut" }, at(7, 2.9));
+  tl.fromTo("#mixChunkApp", { opacity: 0.95 }, { attr: { cx: 540, cy: 1085 }, scale: 0.4, opacity: 0, duration: 0.95, ease: "power2.inOut" }, at(7, 3.2));
+  tl.fromTo("#mixChunkThe", { opacity: 0.9 }, { attr: { cx: 540, cy: 1085 }, scale: 0.4, opacity: 0, duration: 0.85, ease: "power2.inOut" }, at(7, 3.5));
+  tl.to("#mixRing", { scale: 1.22, transformOrigin: "50% 50%", duration: 0.35, yoyo: true, repeat: 1 }, at(7, 3.9));
+  tl.to("#mixItsText", { opacity: 0, duration: 0.35 }, at(7, 4.0));
+  tl.to("#mixLawText", { opacity: 1, duration: 0.45 }, at(7, 4.25));
+  tl.to("#mixLabel", { opacity: 1, duration: 0.45 }, at(7, 4.25));
+
+  // Clear Scene 7 before solid opaque appendix figure appears
+  tl.to("#s7", { autoAlpha: 0, duration: 0.35 }, at(7, 6.2));
+  tl.fromTo("#fig-attention", { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, at(7, 6.55));
+  tl.to("#fig-attention", { autoAlpha: 0, y: -18, duration: 0.35 }, at(7, 11.15));
+
+  // Scene 8 (72.0 - 87.1s): Parallel web (0s) -> weight sweep (9.3s = 81.3s abs)
+  tl.from("#dots > g", { scale: 0, transformOrigin: "50% 50%", duration: 0.45, ease: "back.out(1.6)" }, at(8, 0.3));
+  tl.from("#web path", { strokeDashoffset: 1, duration: 0.9, ease: "power2.out" }, at(8, 0.8));
+  tl.to([hlLaw, hlApp], { strokeDashoffset: 0, duration: 0.9, stagger: 0.25, ease: "power2.out" }, at(8, 2.2));
+  tl.to("#trainBadge", { opacity: 1, duration: 0.45 }, at(8, 9.0));
+
+  const sweepWeight = (id, label, fromVal, toVal, color, start, dur) => {
+    const obj = { v: fromVal };
+    const el = document.getElementById(id);
+    tl.to(obj, {
+      v: toVal, duration: dur, ease: "power3.inOut",
+      onUpdate: () => { el.textContent = `${label}: ${Math.round(obj.v)}`; },
+      onComplete: () => { el.setAttribute("fill", color); }
+    }, start);
+  };
+  sweepWeight("trainLaw", "Law", 12, 45, "#f4c44e", at(8, 9.6), 1.8);
+  sweepWeight("trainApp", "app", 18, 35, "#58c4dd", at(8, 9.6), 1.8);
+  sweepWeight("trainThe", "the", 48, 5, "#8b95a8", at(8, 9.6), 1.8);
+  tl.call(() => {
+    const lbl = document.getElementById("trainLabel");
+    lbl.textContent = "Practising on huge amounts of text → learned weights";
+    lbl.setAttribute("fill", "#f4c44e");
+  }, null, at(8, 11.4));
+  tl.to("#s8Cap", { opacity: 1, duration: 0.55 }, at(8, 10.2));
+
+  // Scene 9 (87.1 - 94.0s): Unit-Circle Q · K · V Vector Alignment + Equation + tail buffer
+  tl.to("#s9Unit", { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, at(9, 0.1));
+  tl.to("#vecQ", { attr: { x2: 152, y2: -112 }, duration: 0.8, ease: "expo.out" }, at(9, 0.35));
+  tl.to(["#tipQ", "#lblQ"], { opacity: 1, attr: { cx: 152, cy: -112 }, duration: 0.3 }, at(9, 0.9));
+  tl.to("#vecK", { attr: { x2: -88, y2: -168 }, duration: 0.8, ease: "expo.out" }, at(9, 0.6));
+  tl.to(["#tipK", "#lblK"], { opacity: 1, attr: { cx: -88, cy: -168 }, duration: 0.3 }, at(9, 1.15));
+  tl.to("#vecK", { attr: { x2: 65, y2: -178 }, duration: 1.3, ease: "power2.inOut" }, at(9, 1.7));
+  tl.to("#tipK", { attr: { cx: 65, cy: -178 }, duration: 1.3, ease: "power2.inOut" }, at(9, 1.7));
+  tl.to("#lblK", { attr: { x: 82, y: -195 }, duration: 1.3, ease: "power2.inOut" }, at(9, 1.7));
+  tl.to("#qkArc", { strokeDashoffset: 0, duration: 0.75, ease: "power2.out" }, at(9, 2.3));
+  tl.to("#s9Num", { opacity: 0, scale: 0.7, transformOrigin: "50% 50%", duration: 0.35, ease: "power2.in" }, at(9, 1.4));
+  tl.fromTo("#s9Q", { opacity: 0, scale: 0.6, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.7)" }, at(9, 1.65));
+  tl.fromTo("#s9Formula", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, at(9, 2.8));
+  tl.fromTo("#s9Cta", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, at(9, 3.6));
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["root"] = tl;
+</script>
+</body>
+</html>
