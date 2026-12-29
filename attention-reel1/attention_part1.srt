@@ -1,0 +1,89 @@
+1
+00:00:00,000 --> 00:00:06,000
+In 2017, eight researchers published a paper
+that helped change the course of AI.
+
+2
+00:00:06,100 --> 00:00:10,000
+If you've used ChatGPT,
+you've used their idea.
+
+3
+00:00:10,100 --> 00:00:17,000
+The T in its name stands for Transformer,
+their new design for making computers work with language.
+
+4
+00:00:17,100 --> 00:00:22,500
+Here's a line from the paper:
+'The Law will never be perfect, but its application should be just.'
+
+5
+00:00:22,500 --> 00:00:27,000
+In simple words:
+no law is perfect, but it should be applied fairly.
+
+6
+00:00:27,000 --> 00:00:33,130
+Now, what does 'its' mean here? The law.
+You knew that instantly. A computer has to work it out.
+
+7
+00:00:33,140 --> 00:00:37,080
+Many older language programs read
+one word at a time,
+
+8
+00:00:37,090 --> 00:00:39,150
+like reading with your finger
+under each word.
+
+9
+00:00:39,160 --> 00:00:44,000
+They couldn't move to the next word
+until they'd finished the last one.
+
+10
+00:00:44,010 --> 00:00:48,140
+That was slow, and over long sentences,
+earlier words could get lost.
+
+11
+00:00:48,150 --> 00:00:54,090
+The researchers' answer was attention,
+which simply means deciding what to focus on.
+
+12
+00:00:54,100 --> 00:01:00,000
+When the computer reaches 'its,' it checks the other words
+and asks: which of you will help me understand this one?
+
+13
+00:01:02,000 --> 00:01:07,000
+Imagine it has 100 points to hand out.
+'Law' gets a lot. 'Be' gets very few.
+
+14
+00:01:07,000 --> 00:01:12,000
+The more points a word gets,
+the more it shapes what 'its' means.
+So 'its' is now understood as 'the law's.'
+
+15
+00:01:12,000 --> 00:01:19,300
+And while reading, the computer does this
+for all the words at once,
+
+16
+00:01:19,300 --> 00:01:21,300
+instead of one after another.
+
+17
+00:01:21,320 --> 00:01:27,070
+Nobody tells it where to put the points.
+It learns by practising on huge amounts of text.
+
+18
+00:01:27,070 --> 00:01:32,130
+But how does it decide who gets more points?
+Well, that's Part 2.
