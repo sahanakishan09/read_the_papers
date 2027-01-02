@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  body { margin:0; background:#000; }
+  #root { position:relative; width:1080px; height:1920px; overflow:hidden; background:#000;
+          font-family:KaTeX_Main, "Cambria Math", Georgia, serif; }
+  svg { position:absolute; inset:0; }
+  text { fill:#fff; text-anchor:middle; font-weight:700; }
+  .o { opacity:0; }
+  .title { font-size:64px; }
+  .w { font-size:62px; }
+  .big { font-size:84px; }
+  .m { font-size:48px; }
+  .s { font-size:36px; fill:#aaa; }
+  .q { fill:#58c4dd; } .k { fill:#83c167; } .v { fill:#ffe14d; }
+  #fig { position:absolute; left:0; top:300px; width:1080px; height:1200px;
+         overflow:hidden; opacity:0; }
+  #fig img { width:100%; height:100%; object-fit:contain;
+             transform-origin:50% 25%; filter:invert(1) hue-rotate(180deg); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-start="0" data-duration="103.5"
+     data-width="1080" data-height="1920">
+<svg viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <marker id="mq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#58c4dd"/></marker>
+    <marker id="mk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#83c167"/></marker>
+  </defs>
+
+  <g id="titles">
+    <text class="title o" x="540" y="260">What is "its"?</text>
+    <text class="title o" x="540" y="260">Each word gets three lists</text>
+    <text class="title o" x="540" y="260"><tspan class="q">Query</tspan> · <tspan class="k">Key</tspan> · <tspan class="v">Value</tspan></text>
+    <text class="title o" x="540" y="260">Compare <tspan class="q">Q</tspan> with every <tspan class="k">K</tspan></text>
+    <text class="title o" x="540" y="260">Better match, higher score</text>
+    <text class="title o" x="540" y="260">Shrink the scores</text>
+    <text class="title o" x="540" y="260">Turn them into shares</text>
+    <text class="title o" x="540" y="260">Mix the <tspan class="v">Values</tspan></text>
+    <text class="title o" x="540" y="260">All of it, in one line</text>
+    <text class="title o" x="540" y="260">Learned from examples</text>
+    <text class="title o" x="540" y="260">Now you know</text>
+  </g>
+
+  <!-- Sentence arc and the other words -->
+  <path id="arc" d="M640 915 Q 530 845 385 880" fill="none" stroke="#fff" stroke-width="7"
+        pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+  <g id="rest" class="o">
+    <text class="w" x="235" y="860">The</text>
+    <text class="w" x="490" y="860">will</text>
+    <text class="w" x="645" y="860">never</text>
+    <text class="w" x="355" y="960">perfect,</text>
+    <text class="w" x="545" y="960">but</text>
+    <text class="w" x="540" y="1060">application should be just.</text>
+  </g>
+
+  <!-- Words that travel through the reel -->
+  <text class="w o" id="wLaw" x="365" y="860">Law</text>
+  <text class="w o" id="wIts" x="660" y="960">its</text>
+  <text class="w o" id="wPer" x="540" y="1320">perfect</text>
+  <text class="w o" id="wBe" x="775" y="860">be</text>
+
+  <!-- Small Q K V under the other words -->
+  <g id="minis" class="o">
+    <g fill="#58c4dd"><rect x="100" y="590" width="36" height="150"/><rect x="350" y="590" width="36" height="150"/><rect x="590" y="590" width="36" height="150"/></g>
+    <g fill="#83c167"><rect x="152" y="590" width="36" height="150"/><rect x="402" y="590" width="36" height="150"/><rect x="642" y="590" width="36" height="150"/></g>
+    <g fill="#ffe14d"><rect x="204" y="590" width="36" height="150"/><rect x="454" y="590" width="36" height="150"/><rect x="694" y="590" width="36" height="150"/></g>
+    <text class="m" x="540" y="900">64 numbers in each list</text>
+  </g>
+
+  <!-- Q K V of "its": these rectangles move and grow -->
+  <rect id="bQ" class="o" x="830" y="590" width="36" height="150" rx="10" fill="#000" stroke="#58c4dd" stroke-width="7"/>
+  <rect id="bK" class="o" x="882" y="590" width="36" height="150" rx="10" fill="#000" stroke="#83c167" stroke-width="7"/>
+  <rect id="bV" class="o" x="934" y="590" width="36" height="150" rx="10" fill="#000" stroke="#ffe14d" stroke-width="7"/>
+
+  <g id="nums" class="o">
+    <text class="big q" x="230" y="700">Q</text><text class="big k" x="540" y="700">K</text><text class="big v" x="850" y="700">V</text>
+    <text class="m q" x="230" y="800">0.82</text><text class="m q" x="230" y="880">-0.14</text><text class="m q" x="230" y="960">0.47</text>
+    <text class="m k" x="540" y="800">-0.31</text><text class="m k" x="540" y="880">0.64</text><text class="m k" x="540" y="960">0.12</text>
+    <text class="m v" x="850" y="800">0.29</text><text class="m v" x="850" y="880">0.91</text><text class="m v" x="850" y="960">-0.40</text>
+    <text class="m" x="230" y="1050">⋮</text><text class="m" x="540" y="1050">⋮</text><text class="m" x="850" y="1050">⋮</text>
+  </g>
+  <g id="roles" class="o">
+    <text class="m q" x="540" y="1220">Query: "I need a noun"</text>
+    <text class="m k" x="540" y="1310">Key: "I am a pronoun"</text>
+  </g>
+
+  <!-- Compare -->
+  <g id="compare" class="o">
+    <text class="big q" x="235" y="905">Q</text>
+    <g stroke="#58c4dd" stroke-width="7" fill="none">
+      <path class="ray" d="M350 875 L680 560" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      <path class="ray" d="M350 875 L680 875" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      <path class="ray" d="M350 875 L680 1190" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+    </g>
+    <g fill="none" stroke="#83c167" stroke-width="7">
+      <rect x="700" y="500" width="260" height="120" rx="14"/>
+      <rect x="700" y="815" width="260" height="120" rx="14"/>
+      <rect x="700" y="1130" width="260" height="120" rx="14"/>
+    </g>
+  </g>
+
+  <!-- Dot product: one fixed arrow, one turning arrow -->
+  <g id="plane" class="o">
+    <line x1="260" y1="1100" x2="760" y2="900" stroke="#58c4dd" stroke-width="14" marker-end="url(#mq)"/>
+    <line id="kArrow" x1="260" y1="1100" x2="262" y2="1099" stroke="#83c167" stroke-width="14" marker-end="url(#mk)"/>
+    <text class="m q" x="810" y="960">Q of "its"</text>
+    <text class="m k" x="540" y="520">K of <tspan id="kName">Law</tspan></text>
+    <text class="s" x="540" y="1200">score</text>
+  </g>
+  <text class="big o" id="score" x="540" y="1290">0</text>
+
+  <!-- Three score columns -->
+  <g id="cols">
+    <text class="big o n" id="n24" x="240" y="1180">24</text>
+    <text class="big o n" id="n4" x="540" y="1180">4</text>
+    <text class="big o n" id="n0" x="840" y="1180">0</text>
+  </g>
+  <text class="big q o" id="div" x="540" y="700">÷ √64 = ÷ 8</text>
+  <text class="big o" id="soft" x="540" y="480">softmax</text>
+
+  <!-- Bars: they later slide together into one -->
+  <rect id="barA" class="o" x="170" y="1228" width="140" height="2" fill="#fff"/>
+  <rect id="barB" class="o" x="470" y="1228" width="140" height="2" fill="#fff"/>
+  <rect id="barC" class="o" x="770" y="1228" width="140" height="2" fill="#fff"/>
+  <g id="pct" class="o">
+    <text class="big" x="240" y="680">88%</text>
+    <text class="m" x="540" y="1150">7%</text>
+    <text class="m" x="840" y="1165">4%</text>
+  </g>
+  <g id="mix" class="o">
+    <text class="big v" x="540" y="880">new "its"</text>
+    <text class="m" x="540" y="970">mostly made from "Law"</text>
+  </g>
+
+  <!-- Formula, built piece by piece -->
+  <g id="formula">
+    <text class="m o f" x="540" y="430">Attention(Q, K, V) =</text>
+    <text class="big o f" x="540" y="560"><tspan class="q">Q</tspan><tspan class="k">Kᵀ</tspan></text>
+    <text class="big o f" x="540" y="660">÷ √dₖ</text>
+    <text class="big o f" x="200" y="610">softmax(</text>
+    <text class="big o f" x="880" y="610">) <tspan class="v">V</tspan></text>
+  </g>
+
+  <text class="s o" id="figCredit" x="540" y="1580">Figure 4, Vaswani et al., 2017</text>
+
+  <g id="data" class="o">
+    <text class="big" x="540" y="680"><tspan id="m1">0.0</tspan> million</text>
+    <text class="m" x="540" y="770">English → German pairs</text>
+    <text class="big" x="540" y="980"><tspan id="m2">0</tspan> million</text>
+    <text class="m" x="540" y="1070">English → French pairs</text>
+    <text class="m" x="540" y="1300"><tspan class="q">Q</tspan>, <tspan class="k">K</tspan> and <tspan class="v">V</tspan> are learned</text>
+  </g>
+
+  <g id="end">
+    <text class="big q o e" x="540" y="660">Compare</text>
+    <text class="big o e" x="540" y="780">Scale</text>
+    <text class="big k o e" x="540" y="900">Softmax</text>
+    <text class="big v o e" x="540" y="1020">Mix</text>
+    <text class="m o" id="next" x="540" y="1340">Part 3: Inside the Transformer →</text>
+  </g>
+
+  <text class="s o" id="note" x="540" y="1440">Illustrative numbers · only some words shown</text>
+</svg>
+<div id="fig"><img src="fig_attention.png" alt="Attention figure from the paper"></div>
+</div>
+
+<script>
+  const tl = gsap.timeline({ paused: true });
+  const T = [0, 9, 15, 26.5, 32.5, 44, 53.5, 62, 71, 84, 94];
+  const show = (el, t, d = 0.5) => tl.to(el, { opacity: 1, duration: d }, t);
+  const hide = (el, t, d = 0.4) => tl.to(el, { opacity: 0, duration: d }, t);
+  const move = (el, attr, t, d = 1.1) =>
+    tl.to(el, { attr, duration: d, ease: "power3.inOut" }, t);
+  const count = (el, from, to, t, step = 1) =>
+    tl.fromTo(el, { textContent: from },
+      { textContent: to, snap: { textContent: step }, duration: 1.2,
+        immediateRender: false }, t);
+
+  gsap.utils.toArray("#titles text").forEach((el, i) => {
+    show(el, T[i] + 0.1);
+    if (i < 10) hide(el, T[i + 1] - 0.4);
+  });
+
+  // 1. The sentence
+  show("#rest, #wLaw, #wIts, #wBe", 0.2);
+  tl.to("#wIts", { fill: "#fc6255", fontSize: 92, duration: 0.6 }, 5.4);
+  tl.to("#arc", { strokeDashoffset: 0, duration: 1.2 }, 6.8);
+
+  // 2. Words line up, three lists sprout
+  hide("#rest", 8.6);
+  tl.to("#arc", { opacity: 0, duration: 0.4 }, 8.6);
+  move("#wLaw", { x: 170, y: 520 }, 9);
+  move("#wPer", { x: 420, y: 520 }, 9);
+  show("#wPer", 9);
+  move("#wBe", { x: 660, y: 520 }, 9);
+  move("#wIts", { x: 900, y: 520 }, 9);
+  tl.to("#wIts", { fontSize: 62, duration: 1 }, 9);
+  show("#minis", 10.5, 0.8);
+  show("#bQ, #bK, #bV", 11.3, 0.8);
+
+  // 3. "its" opens up
+  hide("#minis, #wLaw, #wPer, #wBe", 14.6);
+  move("#wIts", { x: 540, y: 460 }, 15);
+  tl.to("#wIts", { fontSize: 110, duration: 1 }, 15);
+  move("#bQ", { x: 90, y: 580, width: 280, height: 500 }, 15.3);
+  move("#bK", { x: 400, y: 580, width: 280, height: 500 }, 15.6);
+  move("#bV", { x: 710, y: 580, width: 280, height: 500 }, 15.9);
+  show("#nums", 16.8);
+  show("#note", 16.8);
+  show("#roles", 21);
+
+  // 4. Q goes to meet each K
+  hide("#nums, #roles, #bK, #bV", 26.1);
+  move("#bQ", { x: 120, y: 770, width: 230, height: 210 }, 26.5);
+  move("#wIts", { x: 235, y: 700 }, 26.5);
+  tl.to("#wIts", { fontSize: 72, duration: 1 }, 26.5);
+  move("#wLaw", { x: 830, y: 582 }, 26.5, 0.1);
+  move("#wPer", { x: 830, y: 897 }, 26.5, 0.1);
+  move("#wBe", { x: 830, y: 1212 }, 26.5, 0.1);
+  show("#compare, #wLaw, #wPer, #wBe", 27.2);
+  tl.to(".ray", { strokeDashoffset: 0, duration: 1, stagger: 0.7 }, 28);
+
+  // 5. One arrow turns, the score follows
+  hide("#compare, #bQ, #wIts", 32.1);
+  move("#wLaw", { x: 240, y: 1400 }, 32.5);
+  move("#wPer", { x: 540, y: 1400 }, 32.5);
+  move("#wBe", { x: 840, y: 1400 }, 32.5);
+  hide("#note", 32.1);
+  show("#plane, #score", 32.8);
+  move("#kArrow", { x2: 700, y2: 780 }, 35.3);
+  tl.to("#wLaw", { fill: "#83c167", duration: 0.3 }, 35.3);
+  count("#score", 0, 24, 35.5);
+  tl.set("#kName", { textContent: "perfect" }, 38.3);
+  move("#kArrow", { x2: 220, y2: 762 }, 38.3);
+  tl.to("#wLaw", { fill: "#fff", duration: 0.3 }, 38.3);
+  tl.to("#wPer", { fill: "#83c167", duration: 0.3 }, 38.3);
+  count("#score", 24, 4, 38.4);
+  tl.set("#kName", { textContent: "be" }, 40.8);
+  move("#kArrow", { x2: 104, y2: 710 }, 40.8);
+  tl.to("#wPer", { fill: "#fff", duration: 0.3 }, 40.8);
+  tl.to("#wBe", { fill: "#83c167", duration: 0.3 }, 40.8);
+  count("#score", 4, 0, 40.9);
+
+  // 6. Scores line up and shrink
+  hide("#plane, #score", 43.6);
+  tl.to("#wBe", { fill: "#fff", duration: 0.3 }, 43.6);
+  move("#wLaw", { x: 240, y: 1320 }, 44);
+  move("#wPer", { x: 540, y: 1320 }, 44);
+  move("#wBe", { x: 840, y: 1320 }, 44);
+  show(".n", 44.6);
+  show("#div", 45.8);
+  count("#n24", 24, 3, 48.2);
+  count("#n4", 4, 0.5, 48.2, 0.1);
+  show("#note", 44.6);
+
+  // 7. Numbers become bars
+  hide("#div", 53.1);
+  show("#soft", 53.8);
+  hide(".n", 55);
+  show("#barA, #barB, #barC", 55, 0.2);
+  move("#barA", { y: 710, height: 520 }, 55.2, 1.6);
+  move("#barB", { y: 1187, height: 43 }, 55.5, 1.6);
+  move("#barC", { y: 1204, height: 26 }, 55.8, 1.6);
+  show("#pct", 57.2);
+
+  // 8. Bars slide together into the new "its"
+  hide("#soft, #pct", 61.6);
+  tl.to("#barA, #barB, #barC", { fill: "#ffe14d", duration: 0.6 }, 62.2);
+  move("#barA", { x: 240, y: 620, width: 524, height: 110 }, 63.5, 1.8);
+  move("#barB", { x: 770, y: 620, width: 40, height: 110 }, 64, 1.8);
+  move("#barC", { x: 816, y: 620, width: 24, height: 110 }, 64.5, 1.8);
+  show("#mix", 66.3);
+
+  // 9. Formula, then the figure from the paper
+  hide("#mix, #barA, #barB, #barC, #wLaw, #wPer, #wBe, #note", 70.6);
+  [[0, 71.2], [1, 72.2], [2, 73.4], [3, 74.6], [4, 75.8]].forEach(([i, t]) =>
+    show(document.querySelectorAll(".f")[i], t));
+
+  // Clear the formula so the figure gets the screen
+  hide(".f", 76.4);
+  hide(document.querySelectorAll("#titles text")[8], 76.4);
+  tl.fromTo("#fig", { opacity: 0 },
+    { opacity: 1, duration: 0.8, immediateRender: false }, 77);
+  show("#figCredit", 77);
+  tl.fromTo("#fig img", { scale: 1 },
+    { scale: 1.35, duration: 2.5, ease: "power2.inOut", immediateRender: false }, 78.5);
+  hide("#fig, #figCredit", 83.6);
+
+  // 10. Data
+  show("#data", 84);
+  count("#m1", 0, 4.5, 85.8, 0.1);
+  count("#m2", 0, 36, 87.6);
+  hide("#data", 93.6);
+
+  // 11. Back to the sentence word
+  tl.set("#wIts", { attr: { x: 660, y: 480 }, fontSize: 92 }, 94);
+  tl.set("#wLaw", { attr: { x: 365, y: 480 } }, 94);
+  show("#wIts, #wLaw", 94.2);
+  tl.set("#arc", { attr: { d: "M640 420 Q 510 330 385 420" },
+                   strokeDashoffset: 1, opacity: 1 }, 94);
+  tl.to("#arc", { strokeDashoffset: 0, duration: 1.2 }, 94.6);
+  gsap.utils.toArray(".e").forEach((el, i) => show(el, 95.6 + i * 0.9));
+  show("#next", 100);
+  tl.set({}, {}, 103.5);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["root"] = tl;
+</script>
+</body>
+</html>
